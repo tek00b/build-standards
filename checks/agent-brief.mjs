@@ -56,6 +56,22 @@ export function findFacingProblems(briefText, inputs) {
   return ['"## Player-facing" must start with "yes" or "no : <reason>".'];
 }
 
+// The paths listed under "## Inputs", one per bullet. Backticks and a trailing note after " : " are allowed.
+export function parseBriefInputs(briefText) {
+  const lines = briefText.split('\n');
+  const start = lines.findIndex((line) => INPUTS_HEADING.test(line));
+  if (start === -1) return null;
+  const inputs = [];
+  for (const line of lines.slice(start + 1)) {
+    if (ANY_HEADING.test(line)) break;
+    const bullet = line.match(/^\s*[-*]\s+(.*)$/);
+    if (!bullet) continue;
+    const path = bullet[1].split(' : ')[0].replaceAll('`', '').trim();
+    if (path) inputs.push(path);
+  }
+  return inputs;
+}
+
 // Problems as plain strings. An empty list means the brief may launch.
 export function findBriefProblems(briefText, { baseDir = process.cwd(), fileExists = existsSync } = {}) {
   const problems = [];
