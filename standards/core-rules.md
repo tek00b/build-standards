@@ -2,7 +2,7 @@
 
 The short list every project follows. Judgment guidance lives in standards/judgment/ (coming next). How each check works lives in rules/machine-rules.md. Decisions behind rules live in standards/decisions.md.
 
-**Tags.** `code`: the source project backed it with code, a command or a check result. `doc`: a project doc or handoff says so, not re-checked. `guess`: someone's read, not yet tested. `decision`: the owner's call (see decisions.md). `requirement`: the owner asked for it; no project evidence yet. Nothing here has been re-run by this project yet. The first thin slice (the first pilot app) re-tests them and upgrades or drops tags.
+**Tags.** `code`: the source project backed it with code, a command or a check result. `doc`: a project doc or handoff says so, not re-checked. `guess`: someone's read, not yet tested. `decision`: the owner's call (see decisions.md). `practitioner`: practitioners who shipped the thing at scale say so, from their own talks, guides or published advisories; not re-checked in our own projects. `requirement`: the owner asked for it; no project evidence yet. Nothing here has been re-run by this project yet. The first thin slice (the first pilot app) re-tests them and upgrades or drops tags.
 
 **Sources.** Evidence comes from internal project handoffs dated 2026-11-15, kept private. "Project" in the Source column means one of those handoffs.
 

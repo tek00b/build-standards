@@ -1,5 +1,12 @@
 {
   "envExample": {
-    "ignore": ["test/"]
+    "ignore": [
+      "test/"
+    ]
+  },
+  "webExposure": {
+    "ignore": [
+      "test/"
+    ]
   }
 }
