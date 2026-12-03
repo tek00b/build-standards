@@ -3,8 +3,10 @@
 The default for every animation in every project. Read this before using general knowledge, a library default or an AI's first guess. A project design system may set its own values; where it says nothing, these apply. Game feel (juice, deals, celebrations) adds the game skills' rules on top.
 
 Sources: (A) a 20-rule before/after reel by charles.unemployed (TikTok, read Dec 3, 2026, every demo caption checked frame by frame); (B) Emil Kowalski's design-engineering guides as packaged in the audit-suite skills (web-animation-design, emil-design-engineering, make-interfaces-feel-better); (C) our own game-design-studio and learning-design-studio feel rules.
-- Two sources agree (`practitioner`, use as rules): MO01, MO02, MO03, MO04, MO05, MO06 (A, C), MO08, MO09, MO12, MO14.
-- One source (`guess`, use as the default and log what happens): MO00 (B), MO07, MO10, MO11, MO13, MO15 to MO20 (A). Promote each when a project tests it or a second source agrees. Research note: Research Library, "Web - UI motion and web attack teardown - 2026-12-03".
+- Two sources agree (`practitioner`, use as rules): MO01, MO02, MO03, MO04, MO05, MO06, MO08, MO09, MO12, MO14.
+- One source (`guess`, use as the default and log what happens): MO00 (B), MO07, MO10, MO11, MO13, MO15 to MO20 (A).
+- Long-standing web practice, in both A and B and in browser performance guidance (`practitioner`): MO21 to MO24.
+- Source letters per two-source rule: MO01 to MO05, MO08, MO09, MO12, MO14 (A, B); MO06 (A, C). Promote each when a project tests it or a second source agrees. Research note: Research Library, "Web - UI motion and web attack teardown - 2026-12-03".
 
 ## First, should it move at all?
 
@@ -12,7 +14,7 @@ Sources: (A) a 20-rule before/after reel by charles.unemployed (TikTok, read Dec
 
 ## Curves
 
-- **MO01 Ease-out for anything entering or leaving.** Fast start, soft landing. Never `ease-in` (it feels laggy at the moment of the tap) and never `linear` for UI.
+- **MO01 Ease-out for anything entering or leaving.** Fast start, soft landing. Never `ease-in` (it feels laggy at the moment of the tap) and never `linear` for UI, except constant motion such as a spinner or a progress bar.
 - **MO02 Ease-in-out for things already on screen that move** (a toggle knob, a slider thumb, a card sliding to a new slot).
 - **MO03 No spring bounce or overshoot on everyday UI** (menus, tabs, toggles, dialogs). Springs are for drag, momentum and gestures a person may interrupt; there, keep bounce at 0.1 to 0.3.
 
@@ -50,11 +52,11 @@ Sources: (A) a 20-rule before/after reel by charles.unemployed (TikTok, read Dec
 
 ## Always
 
-- **MO21** Animate `transform` and `opacity` only (plus `filter` for small blur). Never `width`, `height`, `top` or `left`.
+- **MO21** Never animate layout properties (`width`, `height`, `top`, `left`, margins, padding). `transform`, `opacity`, `filter`, `clip-path`, masks and color are fine.
 - **MO22** `prefers-reduced-motion: reduce` turns movement off or into a plain fade that says the same thing.
 - **MO23** Durations and curves are tokens (`--duration-popover-in`, `--ease-out-quint`), never literals scattered in components.
 - **MO24** Animations can be interrupted: a second tap mid-animation reverses from where it is (CSS transitions or springs, not keyframes that restart).
 
 ## Checks
 
-`checks/web-exposure.mjs` flags MO01 (`ease-in` transitions), MO08 (`scale(0)`) and MO21 (layout-property transitions). Review hunts AI mistake #23 for the rest. Planned: flag a stylesheet with transitions but no `prefers-reduced-motion` block (MO22).
+`checks/web-exposure.mjs` flags MO01 (`ease-in` transitions), MO08 (`scale(0)`) and MO21 (`width`, `height`, `top`, `left` in a transition) in stylesheets. It is report-only until a project turns on blocking, and a project's design system can switch a rule off by ID in `standards.config.json` with a reason. Review hunts AI mistake #23 for everything else. Planned: flag a stylesheet with transitions but no `prefers-reduced-motion` block (MO22).

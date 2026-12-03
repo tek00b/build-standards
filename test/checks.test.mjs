@@ -11,7 +11,7 @@ import { findDocDuplicates } from '../checks/doc-duplicates.mjs';
 import { findKeyAccountProblems } from '../checks/key-account.mjs';
 import { findStyleProblemsInText } from '../checks/writing-style.mjs';
 import { findBriefProblems, parseBriefInputs } from '../checks/agent-brief.mjs';
-import { findWebExposureProblems } from '../checks/web-exposure.mjs';
+import { findWebExposureProblems, isBlocking } from '../checks/web-exposure.mjs';
 
 test('writing style: flags em dashes and "it\'s not X, it\'s Y", allows plain contrast', () => {
   const text = [
@@ -136,25 +136,65 @@ test('agent brief: flags a missing input, a missing Inputs section, an empty one
   assert.match(noStop[0], /No stop rule/);
 });
 
-test('web exposure: flags source maps, polyfill.io, default secrets, string-built SQL and default motion', () => {
-  const rootDir = makeRepo({
-    'next.config.js': 'module.exports = { productionBrowserSourceMaps: true }\n',
-    'app/layout.html': '<script src="https://cdn.polyfill.io/v3/polyfill.min.js"></script>\n',
-    'lib/auth.ts': "const key = process.env.JWT_SECRET ?? 'secret'\n",
-    'server/login.js': 'pg.query(`SELECT id FROM users WHERE name = \'${name}\'`)\n',
-    'styles/menu.css': '.menu { transform: scale(0); transition: height 300ms ease-in; }\n',
+function ruleIds(problems) {
+  return problems.map((problem) => problem.match(/\b(W\d\d|MO\d\d)\b/)[1]).sort();
+}
+
+const webExposureCases = [
+  // [rule, file, bad line, near-miss good line]
+  ['W17', 'next.config.js', 'module.exports = { productionBrowserSourceMaps: true }', 'module.exports = { productionBrowserSourceMaps: false }'],
+  ['W07', 'app/layout.html', '<script src="https://cdn.polyfill.io/v3/polyfill.min.js"></script>', '<script src="/vendor/polyfills.js" integrity="sha384-x"></script>'],
+  ['W10', 'lib/auth.ts', "const key = process.env.JWT_SECRET ?? 'dev'", "const maxTokens = process.env.MAX_TOKENS ?? '1000'"],
+  ['W10', 'lib/keys.ts', "const key = process.env.STRIPE_API_KEY || 'x'", "const prefix = process.env.CACHE_KEY_PREFIX ?? 'app:'"],
+  ['W21', 'server/login.js', 'pg.query(`SELECT id FROM users WHERE name = \'${name}\'`)', 'sql`SELECT id FROM users WHERE id = ${id}`'],
+  ['W21', 'server/raw.ts', 'db.run(`DELETE FROM carts WHERE id = ${id}`)', 'const label = `Please select an item from ${list}`'],
+  ['MO08', 'styles/menu.css', '.menu { transform: scale(0); }', '.menu { transform: scale(0.95); }'],
+  ['MO21', 'styles/panel.css', '.panel { transition: height 300ms ease-out; }', '.panel { transition: border-left-color 200ms ease-out; height: 40px; }'],
+  ['MO01', 'styles/toast.css', '.toast { transition: opacity 200ms ease-in; }', '.toast { transition: transform 250ms ease-in-out; }'],
+];
+
+for (const [ruleId, file, badLine, goodLine] of webExposureCases) {
+  test(`web exposure ${ruleId}: flags "${badLine.slice(0, 40)}" and passes its near miss`, () => {
+    assert.deepEqual(ruleIds(findWebExposureProblems(makeRepo({ [file]: `${badLine}\n` }))), [ruleId]);
+    assert.deepEqual(findWebExposureProblems(makeRepo({ [file]: `${goodLine}\n` })), []);
   });
-  const problems = findWebExposureProblems(rootDir);
-  const ids = problems.map((problem) => problem.match(/\b(W\d\d|MO\d\d)\b/)[1]).sort();
-  assert.deepEqual(ids, ['MO01', 'MO08', 'MO21', 'W07', 'W10', 'W17', 'W21']);
+}
+
+test('web exposure: reports the right line number', () => {
+  const problems = findWebExposureProblems(makeRepo({ 'styles/a.css': '.a {}\n.b { transform: scale(0); }\n' }));
+  assert.deepEqual(problems, ['styles/a.css:2 MO08 scale(0) entrance; start at scale(0.95) with opacity']);
 });
 
-test('web exposure: passes parameterized SQL, pinned secrets and good motion', () => {
+test('web exposure: motion rules run on stylesheets only, not on scripts or markup', () => {
   const rootDir = makeRepo({
-    'next.config.js': 'module.exports = { productionBrowserSourceMaps: false }\n',
-    'lib/auth.ts': "const key = requireSecret('JWT_SECRET')\n",
-    'server/login.js': "pg.query('SELECT id FROM users WHERE name = $1', [name])\nconst msg = `Hello ${name}`\n",
-    'styles/menu.css': '.menu { transform: scale(0.95); transition: transform 200ms ease-out, opacity 200ms ease-out; }\n',
+    'src/Card.tsx': '<div className="absolute transition-opacity duration-200 top-0 left-0" />\n',
+    'src/panel.js': "const style = { transition: 'opacity 200ms ease-out', height: 40 }\n",
   });
   assert.deepEqual(findWebExposureProblems(rootDir), []);
+});
+
+test('web exposure: skips minified files, source maps and very long lines', () => {
+  const longLine = `const x = \`${'a.select(b);'.repeat(400)} SELECT id FROM t WHERE id = \${id}\``;
+  const rootDir = makeRepo({
+    'vendor/bootstrap.min.css': '.a { transform: scale(0); transition: height 1s ease-in; }\n',
+    'src/big.js': `${longLine}\n`,
+  });
+  assert.deepEqual(findWebExposureProblems(rootDir), []);
+});
+
+test('web exposure: ignore prefixes and rule switches come from standards.config.json', () => {
+  const files = {
+    'fixtures/bad.css': '.a { transform: scale(0); }\n',
+    'styles/toast.css': '.toast { transition: opacity 200ms ease-in; }\n',
+  };
+  const config = { webExposure: { ignore: ['fixtures/', ''], rules: { MO01: 'off: design system uses ease-in on exits' } } };
+  const rootDir = makeRepo({ ...files, 'standards.config.json': JSON.stringify(config) });
+  assert.deepEqual(findWebExposureProblems(rootDir), []);
+  const noConfig = makeRepo(files);
+  assert.deepEqual(ruleIds(findWebExposureProblems(noConfig)), ['MO01', 'MO08']);
+});
+
+test('web exposure: report-only unless the project sets blocking', () => {
+  assert.equal(isBlocking(makeRepo({ 'a.css': '\n' })), false);
+  assert.equal(isBlocking(makeRepo({ 'standards.config.json': '{"webExposure":{"blocking":true}}' })), true);
 });

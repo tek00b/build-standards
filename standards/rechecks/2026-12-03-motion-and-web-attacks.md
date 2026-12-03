@@ -23,13 +23,8 @@ Research behind it: Research Library (Google Drive), "Web - UI motion and web at
 
 ## Status by project
 
-| Project | Code | Shipped client | Screens | Video | Status |
-|---|---|---|---|---|---|
-| Learn the Table | yes | web | yes | yes | not started |
-| Parsley (WoW: Forever) | yes | add-on, web | yes | yes | not started |
-| School of Impact | yes | web | yes | some | not started |
-| Taste | yes | web | yes | yes | not started |
-| Detroit Dungeons | check | web | yes | yes | not started |
-| Comparsa | yes | web | yes | no | not started |
+The owner keeps the per-project status table privately (Drive, "Handoff - Re-check every project for motion and web attacks - 2026-12-03"). Each project updates its row there when its pass is done: date and finding count.
 
-Update the Status column when a project finishes its pass (date and finding count).
+## Turning the check on
+
+`web-exposure` reports without failing CI. When a project's pass is done and its real findings are fixed, set `"webExposure": { "blocking": true }` in its `standards.config.json`. A rule its design system overrides can be switched off by ID with a reason: `"rules": { "MO01": "off: reason" }`.
