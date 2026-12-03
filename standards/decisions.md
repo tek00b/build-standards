@@ -2,6 +2,12 @@
 
 the owner's calls on the Build Standards project. A decision is only a decision when the owner makes it. Newest first. Each line: date, decision, reason.
 
+## 2026-12-03
+
+| # | Decision | Why |
+|---|---|---|
+| D21 | Pages and words are gated by a check, not a reminder: every agent brief declares whether the work is player-facing, and a yes must carry reference screens, a design skill, a writing skill and a design review (R40, `checks/agent-brief.mjs`). The owner said yes on Dec 3, 2026. | The owner's standing rule to use the design, writing and reference tools was in preferences and specs and was still skipped on the accounts pages. |
+
 ## 2026-11-23
 
 | # | Decision | Why |

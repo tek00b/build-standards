@@ -10,7 +10,7 @@ import { findEnvExampleProblems } from '../checks/env-example.mjs';
 import { findDocDuplicates } from '../checks/doc-duplicates.mjs';
 import { findKeyAccountProblems } from '../checks/key-account.mjs';
 import { findStyleProblemsInText } from '../checks/writing-style.mjs';
-import { findBriefProblems, parseBriefInputs } from '../checks/agent-brief.mjs';
+import { findBriefProblems, findFacingProblems, parseBriefInputs, parsePlayerFacing } from '../checks/agent-brief.mjs';
 
 test('writing style: flags em dashes and "it\'s not X, it\'s Y", allows plain contrast', () => {
   const text = [
@@ -116,7 +116,7 @@ test('key account: Supabase URL for the wrong project fails before any network c
 });
 
 test('agent brief: passes when every input exists and the stop rule is there', () => {
-  const brief = '# Brief\n\n## Inputs\n- `docs/specs/a.md` : the spec\n- /abs/b.md\n\n## Stop rule\nThe agent stops and reports.\n';
+  const brief = '# Brief\n\n## Player-facing\nno : database only\n\n## Inputs\n- `docs/specs/a.md` : the spec\n- /abs/b.md\n\n## Stop rule\nThe agent stops and reports.\n';
   assert.deepEqual(parseBriefInputs(brief), ['docs/specs/a.md', '/abs/b.md']);
   const opened = [];
   const problems = findBriefProblems(brief, { baseDir: '/repo', fileExists: (path) => { opened.push(path); return true; } });
@@ -125,12 +125,42 @@ test('agent brief: passes when every input exists and the stop rule is there', (
 });
 
 test('agent brief: flags a missing input, a missing Inputs section, an empty one and a missing stop rule', () => {
-  const missing = findBriefProblems('## Inputs\n- docs/specs/gone.md\n\nThe agent stops and reports.\n', { baseDir: '/repo', fileExists: () => false });
+  const missing = findBriefProblems('## Player-facing\nno : database only\n\n## Inputs\n- docs/specs/gone.md\n\nThe agent stops and reports.\n', { baseDir: '/repo', fileExists: () => false });
   assert.equal(missing.length, 1);
   assert.match(missing[0], /docs\/specs\/gone\.md/);
   assert.match(findBriefProblems('Just build it. Stop and report if stuck.', { fileExists: () => true })[0], /No "## Inputs" section/);
   assert.match(findBriefProblems('## Inputs\n\n## Job\nStop and report.', { fileExists: () => true })[0], /is empty/);
-  const noStop = findBriefProblems('## Inputs\n- none\n', { fileExists: () => false });
+  const noStop = findBriefProblems('## Player-facing\nno : database only\n\n## Inputs\n- none\n', { fileExists: () => false });
   assert.equal(noStop.length, 1);
   assert.match(noStop[0], /No stop rule/);
+});
+
+const FACING_YES = [
+  '## Player-facing', 'yes', '',
+  '## Job', 'Load the frontend-design skill. Words go through brand-voice. A fresh agent does the design review with ui-review.', '',
+  '## Inputs', '- docs/specs/a.md', '- docs/design-refs/sign-in/reference.md', '',
+  '## Stop rule', 'The agent stops and reports.',
+].join('\n');
+
+test('agent brief (R40): a player-facing brief with references, both skills and a design review passes', () => {
+  assert.deepEqual(findBriefProblems(FACING_YES, { baseDir: '/repo', fileExists: () => true }), []);
+  assert.deepEqual(parsePlayerFacing(FACING_YES), { answer: 'yes', reason: '' });
+});
+
+test('agent brief (R40): a player-facing brief is refused for each missing part', () => {
+  const run = (text) => findBriefProblems(text, { baseDir: '/repo', fileExists: () => true });
+  assert.match(run(FACING_YES.replace('- docs/design-refs/sign-in/reference.md', '- docs/specs/b.md')).join('|'), /reference screens/);
+  assert.match(run(FACING_YES.replace('Load the frontend-design skill. ', '').replace(' with ui-review', '')).join('|'), /design skill/);
+  assert.match(run(FACING_YES.replace('Words go through brand-voice. ', '')).join('|'), /writing skill/);
+  assert.match(run(FACING_YES.replace('does the design review with', 'looks at it with')).join('|'), /design review/);
+  assert.deepEqual(run(FACING_YES.replace('Words go through brand-voice.', 'No wording change.')), []);
+});
+
+test('agent brief (R40): the declaration is required, and "no" needs a reason', () => {
+  const base = '## Inputs\n- none\n\nThe agent stops and reports.\n';
+  assert.match(findBriefProblems(base, { fileExists: () => true })[0], /No "## Player-facing" section/);
+  assert.match(findBriefProblems('## Player-facing\nno\n\n' + base, { fileExists: () => true })[0], /without a reason/);
+  assert.match(findBriefProblems('## Player-facing\nmaybe\n\n' + base, { fileExists: () => true })[0], /must start with/);
+  assert.deepEqual(findBriefProblems('## Player-facing\nno : migration only\n\n' + base, { fileExists: () => true }), []);
+  assert.deepEqual(findFacingProblems('## Player-facing\n- yes\n', ['x/design-refs/a.md']).length, 3);
 });
