@@ -11,6 +11,7 @@ import { findDocDuplicates } from '../checks/doc-duplicates.mjs';
 import { findKeyAccountProblems } from '../checks/key-account.mjs';
 import { findStyleProblemsInText } from '../checks/writing-style.mjs';
 import { findBriefProblems, parseBriefInputs } from '../checks/agent-brief.mjs';
+import { findWebExposureProblems } from '../checks/web-exposure.mjs';
 
 test('writing style: flags em dashes and "it\'s not X, it\'s Y", allows plain contrast', () => {
   const text = [
@@ -133,4 +134,27 @@ test('agent brief: flags a missing input, a missing Inputs section, an empty one
   const noStop = findBriefProblems('## Inputs\n- none\n', { fileExists: () => false });
   assert.equal(noStop.length, 1);
   assert.match(noStop[0], /No stop rule/);
+});
+
+test('web exposure: flags source maps, polyfill.io, default secrets, string-built SQL and default motion', () => {
+  const rootDir = makeRepo({
+    'next.config.js': 'module.exports = { productionBrowserSourceMaps: true }\n',
+    'app/layout.html': '<script src="https://cdn.polyfill.io/v3/polyfill.min.js"></script>\n',
+    'lib/auth.ts': "const key = process.env.JWT_SECRET ?? 'secret'\n",
+    'server/login.js': 'pg.query(`SELECT id FROM users WHERE name = \'${name}\'`)\n',
+    'styles/menu.css': '.menu { transform: scale(0); transition: height 300ms ease-in; }\n',
+  });
+  const problems = findWebExposureProblems(rootDir);
+  const ids = problems.map((problem) => problem.match(/\b(W\d\d|MO\d\d)\b/)[1]).sort();
+  assert.deepEqual(ids, ['MO01', 'MO08', 'MO21', 'W07', 'W10', 'W17', 'W21']);
+});
+
+test('web exposure: passes parameterized SQL, pinned secrets and good motion', () => {
+  const rootDir = makeRepo({
+    'next.config.js': 'module.exports = { productionBrowserSourceMaps: false }\n',
+    'lib/auth.ts': "const key = requireSecret('JWT_SECRET')\n",
+    'server/login.js': "pg.query('SELECT id FROM users WHERE name = $1', [name])\nconst msg = `Hello ${name}`\n",
+    'styles/menu.css': '.menu { transform: scale(0.95); transition: transform 200ms ease-out, opacity 200ms ease-out; }\n',
+  });
+  assert.deepEqual(findWebExposureProblems(rootDir), []);
 });

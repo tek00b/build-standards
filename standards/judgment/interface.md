@@ -27,7 +27,7 @@ A hover-only tooltip fails on phones and keyboards. Use a small info button (a t
 - System font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", ...`) unless the project has a brand font.
 - Generous whitespace, an 8-point spacing scale, one accent color, and plain backgrounds.
 - Hierarchy through size and weight, not boxes and borders.
-- Motion is short (150 to 250 ms), purposeful, and off when `prefers-reduced-motion` is set.
+- Motion follows motion.md (MO00 to MO20): ease-out entrances, 150 to 250 ms popovers, grow from the trigger, press at 0.97, no bounce on everyday UI, and off when `prefers-reduced-motion` is set. Read motion.md before any animation.
 - Dark mode reads every color from tokens, never hardcoded.
 
 ## Things that must never happen

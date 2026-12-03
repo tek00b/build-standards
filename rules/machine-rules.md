@@ -9,6 +9,7 @@ How each check works and how a project configures it. The rules themselves live 
 | env-example | R02 | same | code reads an environment variable not listed in `.env.example`, or `.env.example` holds a value | `envExample.ignore`, `envExample.platformVariables` |
 | doc-duplicates | R01 | same | a Markdown block of 160+ characters appears in two files | `docDuplicates.ignore` |
 | writing-style | R31 | same | an em dash or "it's not X, it's Y" in Markdown, HTML, text or page components | `writingStyle.ignore` |
+| web-exposure | security.md W07, W10, W17, W21; motion.md MO01, MO08, MO21 | same | public source maps, a polyfill.io script, a secret with a default fallback, SQL built in a template string, `scale(0)`, `ease-in` transitions or transitions on layout properties | `webExposure.ignore` |
 | jscpd | R01 | standards.yml | any repeated code block of 70+ tokens | `allow-missing: duplicates` while paying down |
 | gitleaks | R02 | standards.yml, self-test | a secret-looking string anywhere in Git history | none; never skippable |
 | semgrep | R20 | standards.yml | a finding from the `p/default` rule set | `allow-missing: security` while adopting |
