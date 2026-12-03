@@ -5,7 +5,8 @@
 // Report-only by default: findings print, the exit code stays 0. A project makes it blocking
 // with "webExposure": { "blocking": true } in standards.config.json once its recheck is done.
 // Other settings: "ignore": [path prefixes], "rules": { "MO01": "off: reason" }.
-// Known limits: line by line, so SQL or a fallback split across lines is missed; a pass is not proof.
+// Known limits: line by line, so SQL or a fallback split across lines is missed; SQL keywords must be
+// upper case (lower case would flag ordinary English); a pass is not proof.
 import { listTrackedFiles, readText, readProjectConfig, isIgnored, report } from './lib/files.mjs';
 
 const CODE_FILE = /\.(m?js|cjs|jsx|ts|mts|cts|tsx|css|scss|html|vue|svelte)$/i;
@@ -36,10 +37,10 @@ const STYLESHEET_RULES = [
   { id: 'MO08', test: /scale\(\s*0\s*\)/, message: 'scale(0) entrance; start at scale(0.95) with opacity' },
   {
     id: 'MO21',
-    test: /transition(?:-property)?\s*:\s*[^;}]*(?<![-\w])(width|height|top|left)(?![-\w])/,
+    test: /transition(?:-property)?\s*:\s*[^;}]{0,400}(?<![-\w])(width|height|top|left)(?![-\w])/,
     message: 'animates a layout property; use transform and opacity',
   },
-  { id: 'MO01', test: /transition(?:-timing-function)?\s*:\s*[^;}]*\bease-in\b(?!-out)/, message: 'ease-in on a transition; entrances and exits use ease-out' },
+  { id: 'MO01', test: /transition(?:-timing-function)?\s*:\s*[^;}]{0,400}\bease-in\b(?!-out)/, message: 'ease-in on a transition; entrances and exits use ease-out' },
 ];
 
 function activeRules(rules, ruleSettings) {

@@ -34,7 +34,7 @@ Merged on 2026-11-15 from the coder and code-reviewer skills, which each held a 
 
 ## Evidence notes
 
-- #23 to #25 come from the Dec 3, 2026 video teardown (Research Library, "Web - UI motion and web attack teardown - 2026-12-03"). Frozen agent test cases for them are kept privately with the owner's other test sets, critics only. Tag: `practitioner`.
+- #23 to #25 come from the Dec 3, 2026 video teardown (Research Library, "Web - UI motion and web attack teardown - 2026-12-03"). Frozen agent test cases for them are kept privately with the owner's other test sets ("Code - Coder and reviewer agent test set, motion and web attacks (frozen) - 2026-12-03"), critics only. Tag: `practitioner`.
 
 - #22 comes from a real miss (Parsley, WoW: Forever add-on, Nov 26, 2026): a Tauren "choo-choo" meant to fire at full Plainsrunning speed read run speed instead. Full Plainsrunning (+30%) never reached the speed line, and potions, a hunter's Aspect of the Pack and mounts crossed it without Plainsrunning. Fixed in 0.0.32 by reading the buff's stack count. Spotted by the product owner, not by review. Tag: `obs`, one case.
 

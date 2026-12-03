@@ -146,6 +146,7 @@ const webExposureCases = [
   ['W07', 'app/layout.html', '<script src="https://cdn.polyfill.io/v3/polyfill.min.js"></script>', '<script src="/vendor/polyfills.js" integrity="sha384-x"></script>'],
   ['W10', 'lib/auth.ts', "const key = process.env.JWT_SECRET ?? 'dev'", "const maxTokens = process.env.MAX_TOKENS ?? '1000'"],
   ['W10', 'lib/keys.ts', "const key = process.env.STRIPE_API_KEY || 'x'", "const prefix = process.env.CACHE_KEY_PREFIX ?? 'app:'"],
+  ['W10', 'lib/public.ts', "const key = process.env.SUPABASE_SERVICE_KEY ?? ''", "const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ''"],
   ['W21', 'server/login.js', 'pg.query(`SELECT id FROM users WHERE name = \'${name}\'`)', 'sql`SELECT id FROM users WHERE id = ${id}`'],
   ['W21', 'server/raw.ts', 'db.run(`DELETE FROM carts WHERE id = ${id}`)', 'const label = `Please select an item from ${list}`'],
   ['MO08', 'styles/menu.css', '.menu { transform: scale(0); }', '.menu { transform: scale(0.95); }'],
@@ -177,6 +178,7 @@ test('web exposure: skips minified files, source maps and very long lines', () =
   const longLine = `const x = \`${'a.select(b);'.repeat(400)} SELECT id FROM t WHERE id = \${id}\``;
   const rootDir = makeRepo({
     'vendor/bootstrap.min.css': '.a { transform: scale(0); transition: height 1s ease-in; }\n',
+    'styles/one-line.css': `.a { transform: scale(0); }${' .b { color: red; }'.repeat(120)}\n`,
     'src/big.js': `${longLine}\n`,
   });
   assert.deepEqual(findWebExposureProblems(rootDir), []);
@@ -187,6 +189,8 @@ test('web exposure: ignore prefixes and rule switches come from standards.config
     'fixtures/bad.css': '.a { transform: scale(0); }\n',
     'styles/toast.css': '.toast { transition: opacity 200ms ease-in; }\n',
   };
+  const emptyPrefixOnly = makeRepo({ ...files, 'standards.config.json': JSON.stringify({ webExposure: { ignore: [''] } }) });
+  assert.deepEqual(ruleIds(findWebExposureProblems(emptyPrefixOnly)), ['MO01', 'MO08']);
   const config = { webExposure: { ignore: ['fixtures/', ''], rules: { MO01: 'off: design system uses ease-in on exits' } } };
   const rootDir = makeRepo({ ...files, 'standards.config.json': JSON.stringify(config) });
   assert.deepEqual(findWebExposureProblems(rootDir), []);
