@@ -8,11 +8,13 @@ Read this after any study (a video, a list, a talk, a paper, a post-mortem) to d
 2. **Diff against what we have.** Each item is one of: covered (name the rule ID), gap, too basic, wrong. Only gaps move on.
 3. **Check the gap at a primary source** (OWASP, MDN, web.dev, Apple, Android, a standard or the tool's own docs). A gap with only one source is tagged `guess`; two independent sources or our own project result make it `practitioner` or `code`.
 4. **File it** in the home from the table below, with an ID, when it applies and a test. Raw notes go to the owner's research library, never here.
-5. **Route it.** The table names the skills that read that file; they pick it up on their next run. If a skill's steps must change (not just its rules), that skill gets its own Gate 0 test before the change.
+5. **Route it.** The table names the skills that read that file; they pick it up on their next run. The pull request lists the affected skills. The owner's test-loop rule decides when they re-run their frozen test cases; a change to a skill's own steps always gets that skill's Gate 0 test first.
 6. **Re-check.** A change projects should act on gets a page in `rechecks/`.
 7. **Review.** A fresh reviewer and a fix check before merge, like any change.
 
 ## Homes and who reads them
+
+Which skills read which file: from a scan of each skill's text for this repo's name on Dec 4, 2026. Re-scan when skills change.
 
 | Topic | Home | Skills that read it |
 |---|---|---|
@@ -33,4 +35,4 @@ Read this after any study (a video, a list, a talk, a paper, a post-mortem) to d
 
 ## What does not belong here
 
-Research notes, transcripts and source scores (owner's research library). Project specs (each project's repo). Brand files (owner's brand assets). Game design and brand craft stay in their own skills until a rule is shared by code.
+Research notes and transcripts (owner's research library); `library/` keeps only the source scorecard and reference pages that rules cite. Project specs (each project's repo). Brand files (owner's brand assets). Game design and brand craft stay in their own skills until a rule is shared by code.

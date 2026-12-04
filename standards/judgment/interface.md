@@ -42,27 +42,27 @@ The small things that make an app feel fast and trustworthy. Each has an ID, whe
 
 **Acting and undoing**
 - **UI05 Optimistic updates for safe, reversible actions** (like, save, reorder, toggle). Roll back with a clear message if the server refuses. **Never** for money, bookings, sends, deletions of other people's data or anything whose failure the person must know about first. Test: make the server fail; the UI reverts and says so.
-- **UI06 Undo instead of "Are you sure?"** for actions that can be reversed: a toast with Undo for about 5 seconds, then commit. Confirmation dialogs only for actions that cannot be undone. Test: delete, then Undo; the item returns intact.
-- **UI07 Every write a person can repeat carries an idempotency key** (double tap, retry, flaky network). Builds on R21 and W11. Test: submit twice fast; one record.
+- **UI06 Undo instead of "Are you sure?"** for actions that can be reversed: a toast with Undo, then commit. Confirmation dialogs only for actions that cannot be undone. The toast is announced (`role="status"`), its Undo button is reachable by keyboard, and its timer pauses while hovered or focused and lasts at least 5 seconds; where possible, the undone item also stays recoverable from a list (WCAG 2.2.1 timing). Test: delete, then Undo by mouse and by keyboard; the item returns intact.
+- **UI07 Every write a person can repeat carries an idempotency key** (double tap, retry, flaky network). Same idea as R24 (record the event ID once) and W11 (single use in one atomic step). Test: submit twice fast; one record.
 
 **Speed for frequent users** (desktop tools and dashboards, not player-facing games unless asked)
-- **UI08 Command menu** (Cmd or Ctrl + K) to search and run any action, for tools with many screens or actions.
-- **UI09 Shortcut hints** next to menu items and in tooltips, so people learn them. Never override browser or screen-reader shortcuts.
+- **UI08 Command menu** (Cmd or Ctrl + K, the common convention; it replaces the browser's search-bar shortcut only while focus is inside the app) to search and run any action, for tools with many screens or actions.
+- **UI09 Shortcut hints** next to menu items and in tooltips, so people learn them. Never override screen-reader shortcuts or browser shortcuts other than the UI08 key.
 
 **Phones**
 - **UI10 Safe-area insets.** Fixed headers, footers, sheets and buttons respect `env(safe-area-inset-*)` with `viewport-fit=cover`. Test: iPhone with a notch and home bar; nothing sits under them.
 - **UI11 One-time code autofill.** OTP fields are one input with `type="text"`, `inputmode="numeric"`, `autocomplete="one-time-code"`; the SMS ends with `@domain #code`. Never six separate boxes; they break autofill and paste. Source: web.dev SMS OTP form guide.
 - **UI12 Predictive back on Android.** Native Android apps opt in (`android:enableOnBackInvokedCallback`) and handle back with the current APIs so the back preview works. Web apps: the browser back button always works and never loses form input.
 - **UI13 Sheets dismiss by swipe** as well as by a button and Escape. Dragging follows motion.md MO18 and MO19.
-- **UI14 Hit areas.** Small icons keep a 44 by 44 point tap area even when the visible icon is smaller (padding or a pseudo-element). Restates the touch target rule above for icon buttons.
+- **UI14 Hit areas.** The touch target rule above applies to icon buttons too: pad the hit area (padding or a pseudo-element) when the visible icon is smaller.
 
 **Menus**
 - **UI15 Safe triangle on submenus.** Moving the pointer diagonally toward an open submenu does not close it (hover-intent triangle or a short delay). Test: move diagonally across the parent list into the submenu; it stays open.
 
 **Type and shape**
 - **UI16 Tabular numbers** (`font-variant-numeric: tabular-nums`) for anything that changes or lines up: prices, timers, scores, tables, counters.
-- **UI17 Balanced headlines** (`text-wrap: balance`) on headings and short captions; `text-wrap: pretty` on body text where supported. Widely supported (Chrome 114, Firefox 121, Safari 17.5).
-- **UI18 Continuous corners as an upgrade only.** `corner-shape: squircle` works in Chrome and Edge 139+ and not yet in Safari or Firefox (Dec 2026). Use it inside `@supports (corner-shape: squircle)` over a normal `border-radius`; never rely on it. Tag: `guess` until Safari ships it.
+- **UI17 Balanced headlines** (`text-wrap: balance`) on headings and short captions; `text-wrap: pretty` on body text as an extra where supported (not in Firefox; browsers that lack it ignore it safely). `balance` is widely supported (Chrome 114, Firefox 121, Safari 17.5).
+- **UI18 Continuous corners as an upgrade only.** `corner-shape: squircle` works in Chrome and Edge 139+ and has not shipped in stable Safari or Firefox (Dec 2026). Use it inside `@supports (corner-shape: squircle)` over a normal `border-radius`; never rely on it. Tag: `guess` until Safari ships it.
 
 **Covered elsewhere:** view transitions (motion.md MO17), interruptible animations (MO24).
 
