@@ -8,7 +8,7 @@
 
 ## How to re-check a project
 
-1. **Web edge:** W22 (run MDN HTTP Observatory on the live URL), W23 (force an error on the live site), W24 (`npx knip` or `npx depcheck`), W25 (find any password column or hash call).
+1. **Web edge:** W22 (run MDN HTTP Observatory on the live URL), W23 (force an error on the live site), W24 (knip, pinned as a dev dependency), W25 (find any password column or hash call).
 2. **Screens:** walk UI01 to UI18 for every screen that loads data, takes a code, or shows numbers. Highest value first: UI05 (any optimistic update near money, bookings or sends must go), UI11 (OTP fields), UI10 (phones), UI01 and UI02 (layout jumps).
 3. **Report:** findings with file:line, severity, fix and effort (S, M, L). Propose, don't ship; money, auth and production changes follow the project's approval rules.
 

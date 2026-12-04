@@ -18,6 +18,7 @@ One set of build standards for every project, kept here so each fact has one hom
 | `standards/judgment/` | Guidance for calls a machine cannot make: data design, interface, security, review, code craft, AI mistakes, privacy, operations |
 | `standards/evidence/` | Conflicts and gaps from the project handoffs |
 | `measure/review-misses.md` | Every miss by the AI reviewer, for measuring review quality |
+| `library/` | Source scorecard and reference pages that rules cite |
 | `standards/routing.md` | Where each lesson from study goes, and which skills read each file |
 | `standards/rechecks/` | One page per standards change that every project should re-check its code against, with the steps and a status table |
 
