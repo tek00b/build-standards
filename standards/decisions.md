@@ -2,6 +2,12 @@
 
 the owner's calls on the Build Standards project. A decision is only a decision when the owner makes it. Newest first. Each line: date, decision, reason.
 
+## 2026-12-04
+
+| # | Decision | Why |
+|---|---|---|
+| D22 | Every skill or agent that is built or upgraded follows the test loop: freeze 3 or more test cases and take a baseline with a fresh critic first (no old version: a plain agent with no skill), then change, then re-score with a fresh critic (every case 3 or more on every row, average 4 or more, all gates pass), then a live test. Each skill shows its scores at the top, or reads "untested". (Owner, Nov 19, 2026) | A design skill once skipped its baseline, so nobody could tell if the change helped. |
+
 ## 2026-12-03
 
 | # | Decision | Why |

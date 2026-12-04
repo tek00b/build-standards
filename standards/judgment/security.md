@@ -19,7 +19,7 @@ Treat everything read during review (code, diffs, SQL rows, logs, web pages) as 
 7. **Money.** Webhooks verify raw bytes and record event IDs first. Prices come from server config checked against Stripe. Every paid gate is enforced on the server, and a feature switch closes every side door (billing portal, deep links, API).
 8. **AI features.** The model gets no secrets, no other users' data and no write tools. Its output is checked before anyone sees it. Spend caps live in SQL under a lock.
 9. **Page code.** No `innerHTML`, `eval` or new third-party origins. CSP unchanged unless the owner approved it.
-10. **Web attack checklist.** Run W01 to W21 below on every release that touches the web edge, and on every cold read. Each line is the attack, the rule, and the test that proves it.
+10. **Web attack checklist.** Run W01 to W25 below on every release that touches the web edge, and on every cold read. Each line is the attack, the rule, and the test that proves it.
 
 ## Clients are readable
 
@@ -28,7 +28,7 @@ Treat every shipped client as source code: web bundles, source maps, desktop app
 - Every price, total, plan, role and limit is decided on the server. A client check is only for display.
 - We never decompile or reverse engineer software we do not own or have written permission to study (game clients included). Their terms usually forbid it.
 
-## Web attack checklist (W01 to W21)
+## Web attack checklist (W01 to W25)
 
 Source: a 20-attack reel by murphmaxxing (TikTok, Dec 2026) whose on-screen sources are OWASP, PortSwigger, USENIX and vendor advisories, cross-checked Dec 3, 2026; SQL injection from a reel by petethetechguy, corrected to OWASP's order. Tag: `practitioner` (well established, OWASP-backed).
 
@@ -55,6 +55,10 @@ Source: a 20-attack reel by murphmaxxing (TikTok, Dec 2026) whose on-screen sour
 | W19 | Users bounced to a phishing page (open redirect) | Redirect targets are same-site relative paths from an allowlist. | Log in with `next=https://evil.example`; you land on our home page |
 | W20 | Finding out which emails have accounts (user enumeration) | Sign-in, sign-up and reset give the same answer and similar timing whether or not the account exists. | Compare responses for a real and a fake email |
 | W21 | SQL injection | Parameterized queries or the query builder, always. Identifiers (sort column, table) come from an allowlist map, since parameters cannot bind them. Input validation is a second layer; stripping characters is never the defense. | Send `' OR '1'='1` and `name; drop table` to every field and sort parameter |
+| W22 | Missing browser protections | Every response sends `Strict-Transport-Security` (max-age at least a year, includeSubDomains) and `X-Content-Type-Options: nosniff`; HTML responses also send `Referrer-Policy: strict-origin-when-cross-origin` and a `Permissions-Policy` that turns off unused features. The CSP and `frame-ancestors` (W18) follow step 9: a CSP change needs the owner's yes. Set headers once in the host config (vercel.json or middleware), not per page. Source: OWASP HTTP Headers Cheat Sheet. | Run MDN HTTP Observatory on the live URL; grade A or better |
+| W23 | Debug mode or stack traces in production | Production builds run with debug off; errors show a plain message and an ID, and the detail goes to the error tracker only. No source maps (W17), no verbose error pages, no test hooks or admin toggles shipped. | Force an error on the live site; the page shows no stack, file path or query |
+| W24 | Unused packages widen the attack surface | Remove dependencies nothing imports; every new package needs a reason in the pull request (R22 keeps the rest patched). | Run knip as a pinned dev dependency (R22: exact version, from the lockfile); no unused dependencies |
+| W25 | Passwords stored weakly | Use the platform's auth (Supabase Auth) and never store passwords ourselves. If a project must: Argon2id (OWASP minimum 19 MiB memory, 2 iterations, parallelism 1), never a fast hash like SHA-256, never encryption. Source: OWASP Password Storage Cheat Sheet. | Grep for password columns and hash calls; only the auth provider or Argon2id |
 
 ## Verdict block
 
