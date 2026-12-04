@@ -30,6 +30,42 @@ A hover-only tooltip fails on phones and keyboards. Use a small info button (a t
 - Motion follows motion.md (MO00 to MO24). Read it before any animation. Movement is off when `prefers-reduced-motion` is set (MO22).
 - Dark mode reads every color from tokens, never hardcoded.
 
+## Interaction details
+
+The small things that make an app feel fast and trustworthy. Each has an ID, when it applies and a test. Source: a 20-item list by murphmaxxing (TikTok, Nov 2026), each item checked against platform guidance (web.dev, MDN, Apple and Android developer docs) on Dec 4, 2026. Tag: `practitioner` unless marked.
+
+**Loading and waiting**
+- **UI01 Skeletons, not spinners, for content that has a known shape.** Gray blocks in the final layout, so nothing jumps when data lands. Spinners only for actions with no layout (a button working). Test: throttle the network; the layout does not move when content arrives (CLS 0).
+- **UI02 Image placeholders.** Every image reserves its space (`width` and `height` or `aspect-ratio`) and shows a blurred or dominant-color placeholder (BlurHash or similar) until it loads. Test: slow network, no layout shift.
+- **UI03 Stale-while-revalidate.** Show the last data at once, refresh in the background, update in place. Never blank a screen the person has seen before. Test: reopen a screen offline or slow; it shows the last data with a quiet "updating" state.
+- **UI04 Prefetch the likely next screen** (links in view, the next step of a flow) when it is cheap. Never prefetch paid calls or anything that writes.
+
+**Acting and undoing**
+- **UI05 Optimistic updates for safe, reversible actions** (like, save, reorder, toggle). Roll back with a clear message if the server refuses. **Never** for money, bookings, sends, deletions of other people's data or anything whose failure the person must know about first. Test: make the server fail; the UI reverts and says so.
+- **UI06 Undo instead of "Are you sure?"** for actions that can be reversed: a toast with Undo for about 5 seconds, then commit. Confirmation dialogs only for actions that cannot be undone. Test: delete, then Undo; the item returns intact.
+- **UI07 Every write a person can repeat carries an idempotency key** (double tap, retry, flaky network). Builds on R21 and W11. Test: submit twice fast; one record.
+
+**Speed for frequent users** (desktop tools and dashboards, not player-facing games unless asked)
+- **UI08 Command menu** (Cmd or Ctrl + K) to search and run any action, for tools with many screens or actions.
+- **UI09 Shortcut hints** next to menu items and in tooltips, so people learn them. Never override browser or screen-reader shortcuts.
+
+**Phones**
+- **UI10 Safe-area insets.** Fixed headers, footers, sheets and buttons respect `env(safe-area-inset-*)` with `viewport-fit=cover`. Test: iPhone with a notch and home bar; nothing sits under them.
+- **UI11 One-time code autofill.** OTP fields are one input with `type="text"`, `inputmode="numeric"`, `autocomplete="one-time-code"`; the SMS ends with `@domain #code`. Never six separate boxes; they break autofill and paste. Source: web.dev SMS OTP form guide.
+- **UI12 Predictive back on Android.** Native Android apps opt in (`android:enableOnBackInvokedCallback`) and handle back with the current APIs so the back preview works. Web apps: the browser back button always works and never loses form input.
+- **UI13 Sheets dismiss by swipe** as well as by a button and Escape. Dragging follows motion.md MO18 and MO19.
+- **UI14 Hit areas.** Small icons keep a 44 by 44 point tap area even when the visible icon is smaller (padding or a pseudo-element). Restates the touch target rule above for icon buttons.
+
+**Menus**
+- **UI15 Safe triangle on submenus.** Moving the pointer diagonally toward an open submenu does not close it (hover-intent triangle or a short delay). Test: move diagonally across the parent list into the submenu; it stays open.
+
+**Type and shape**
+- **UI16 Tabular numbers** (`font-variant-numeric: tabular-nums`) for anything that changes or lines up: prices, timers, scores, tables, counters.
+- **UI17 Balanced headlines** (`text-wrap: balance`) on headings and short captions; `text-wrap: pretty` on body text where supported. Widely supported (Chrome 114, Firefox 121, Safari 17.5).
+- **UI18 Continuous corners as an upgrade only.** `corner-shape: squircle` works in Chrome and Edge 139+ and not yet in Safari or Firefox (Dec 2026). Use it inside `@supports (corner-shape: squircle)` over a normal `border-radius`; never rely on it. Tag: `guess` until Safari ships it.
+
+**Covered elsewhere:** view transitions (motion.md MO17), interruptible animations (MO24).
+
 ## Things that must never happen
 
 - Something a person taps moves the page.
